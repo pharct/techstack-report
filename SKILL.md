@@ -21,9 +21,9 @@ TCO（総所有コスト）算出を行い、Excel形式の報告書を出力す
 
 ```
 Step 1: インプット収集 → Step 2: 対話による情報補完
-  → Step 3: アーキテクチャ評価 → Step 4: サイジング算出
-  → Step 5: 料金調査（Web検索） → Step 6: TCO/ROI算出
-  → Step 7: ADR生成 → Step 8: Excel出力
+  → Step 3: 技術トレンド調査（Web検索） → Step 4: アーキテクチャ評価
+  → Step 5: サイジング算出 → Step 6: 料金調査（Web検索）
+  → Step 7: TCO/ROI算出 → Step 8: ADR生成 → Step 9: Excel出力
 ```
 
 ---
@@ -97,18 +97,41 @@ Step 1で不足が検出された項目について、ユーザーと対話し�
 
 ---
 
-## Step 3: アーキテクチャ・技術選定評価
+## Step 3: 技術トレンド調査（Web検索による候補拡充）
+
+技術選定の前に、Web検索でプロジェクト要件に適合しうる技術の最新動向を調査する。
+ユーザーが候補を持っている場合でも、より適した代替案がないか確認する。
+
+**調査の観点:**
+- 要件（業界、規模、技術制約）に適したフレームワーク/サービスの最新比較記事
+- 候補技術の最新バージョン、破壊的変更、非推奨化の有無
+- 類似プロジェクトの事例・アーキテクチャ構成
+- 新興サービスや料金改定（特にBaaS/PaaS/IaaS）
+
+**検索クエリ例:**
+- 「Next.js vs Nuxt vs SvelteKit comparison 2026」
+- 「best BaaS for startup 2026」
+- 「Supabase vs Firebase vs Appwrite comparison」
+- 「serverless database comparison 2026」
+- 「[業界名] system architecture best practices」
+
+調査結果は `references/architecture-framework.md` のレイヤー別チェックリストと突合し、
+候補技術リストを拡充した上でStep 4の評価に進む。
+
+---
+
+## Step 4: アーキテクチャ・技術選定評価
 
 `references/architecture-framework.md` を読み込み、以下を実施する：
 
-1. **技術スタック評価マトリクス**: 候補技術を多軸（成熟度/コミュニティ/学習コスト/スケーラビリティ/ロックインリスク）で比較
-2. **アーキテクチャパターン選定**: モノリス/マイクロサービス/サーバーレス等の比較と推奨
+1. **技術スタック評価マトリクス**: 候補技術を多軸（成熟度/コミュニティ/学習コスト/スケーラビリティ/ロックインリスク/保守性/セキュリティ/コスト効率）で比較
+2. **アーキテクチャパターン選定**: モノリス/モジュラーモノリス/マイクロサービス/サーバーレス/ハイブリッド等の比較と推奨
 3. **ベンダーロックイン評価**: 5大回避戦略の観点でリスク判定
 4. **ADR（アーキテクチャ・ディシジョン・レコード）**: 主要な技術選定をSCQA形式で記録
 
 ---
 
-## Step 4: リソースサイジング
+## Step 5: リソースサイジング
 
 `references/sizing-framework.md` を読み込み、以下を算出する：
 
@@ -122,23 +145,41 @@ Step 1で不足が検出された項目について、ユーザーと対話し�
 
 ---
 
-## Step 5: 料金調査（Web検索）
+## Step 6: 料金調査（Web検索）
 
-サイジング結果に基づき、各クラウドサービス・SaaSの料金をWeb検索で調査する。
+サイジング結果に基づき、各サービスの料金をWeb検索で調査する。
+`references/tco-framework.md` の料金調査チェックリストに従い、漏れなく調査すること。
 
-**調査対象の例:**
-- クラウドインフラ: AWS/GCP/Azure の該当サービス料金
-- BaaS/PaaS: Supabase/Firebase/Vercel 等の料金プラン
-- SaaS: 認証(Auth0等)、メール(SendGrid等)、監視(Datadog等)の料金
-- ドメイン、SSL、CDN等の付帯コスト
+**調査カテゴリ（網羅的に確認）：**
 
-検索クエリ例: 「Vercel Pro pricing 2026」「Supabase pricing calculator」
+| カテゴリ | 調査対象 |
+|---------|---------|
+| IaaS/コンピュート | AWS EC2/ECS/Fargate/Lambda, GCP Compute/Cloud Run/Cloud Functions, Azure VM/Functions/Container Apps, OCI Compute |
+| BaaS/PaaS | Supabase, Firebase, Appwrite, Neon, PlanetScale, Convex, Railway, Render, Fly.io |
+| ホスティング/CDN | Vercel, Netlify, Cloudflare Pages/Workers/R2, AWS CloudFront/S3, Fastly, Akamai |
+| データベース(マネージド) | AWS RDS/Aurora/DynamoDB, GCP Cloud SQL/AlloyDB/Firestore, Azure Cosmos DB, MongoDB Atlas, Upstash(Redis), Turso |
+| 認証 | Supabase Auth, Auth0/Okta, Clerk, Firebase Auth, AWS Cognito, Stytch, WorkOS |
+| メール/通知 | AWS SES, SendGrid, Resend, Postmark, Mailgun, Firebase Cloud Messaging, OneSignal |
+| 監視/APM | Datadog, Sentry, New Relic, Grafana Cloud, AWS CloudWatch, GCP Cloud Monitoring, Betterstack |
+| 検索 | Algolia, Meilisearch(Cloud), Typesense(Cloud), AWS OpenSearch, Elasticsearch Cloud |
+| ストレージ | AWS S3, GCP Cloud Storage, Azure Blob, Cloudflare R2, Backblaze B2, Wasabi |
+| CMS | microCMS, Contentful, Sanity, Strapi Cloud, Newt, Hygraph |
+| AI/LLM | Anthropic Claude API, OpenAI API, Google Gemini API, AWS Bedrock, Azure OpenAI, Groq, Together AI |
+| CI/CD | GitHub Actions, GitLab CI, CircleCI, AWS CodePipeline, Buildkite |
+| ドメイン/DNS/SSL | Cloudflare(DNS), Route53, Google Domains, お名前.com, Let's Encrypt |
+| 決済 | Stripe, PayPay(API), GMOペイメント, Square |
+| コミュニケーション | Twilio, SendBird, Stream |
+
+**検索クエリの組み立て:**
+- 料金ページ直接: 「[サービス名] pricing 2026」
+- 比較記事: 「[サービスA] vs [サービスB] pricing comparison」
+- 計算ツール: 「[サービス名] pricing calculator」
 
 **注意:** 料金は変動するため、調査日時を明記し「参考値」として扱う。
 
 ---
 
-## Step 6: TCO算出・ROI分析
+## Step 7: TCO算出・ROI分析
 
 `references/tco-framework.md` を読み込み、以下を算出する：
 
@@ -166,7 +207,7 @@ ROI = (期待利益 − 総TCO) ÷ 総TCO × 100%
 
 ---
 
-## Step 7: ADR（アーキテクチャ・ディシジョン・レコード）生成
+## Step 8: ADR（アーキテクチャ・ディシジョン・レコード）生成
 
 主要な技術選定（3〜5件）についてSCQA形式でADRを生成する。
 
@@ -182,7 +223,7 @@ A（答え）: [選択とその根拠・トレードオフ]
 
 ---
 
-## Step 8: Excel報告書生成
+## Step 9: Excel報告書生成
 
 xlsxスキルを活用して報告書を生成する。
 出力構造の詳細は `templates/excel-structure.md` を参照すること。
@@ -200,9 +241,11 @@ xlsxスキルを活用して報告書を生成する。
 
 ## 重要な原則
 
+- **調査ファースト**: 技術選定の前にWeb検索で最新動向を調査し、候補を拡充してから評価する
 - **対話ファースト**: 不足情報は推測で埋めず、まず質問する。ただし質問は最大3問ずつ、具体的な選択肢を提示して回答しやすくする
 - **定量化の徹底**: 「十分な」「速い」等の定性表現は排除し、数値で表現する
 - **TCO氷山モデル**: 直接コスト（25%）だけでなく間接コスト（75%）まで漏れなく算出する
 - **料金の鮮度**: Web検索で最新料金を取得し、調査日を明記。円換算レートも記載
+- **クラウド横断比較**: 特定ベンダーに偏らず、AWS/GCP/Azure/OCI/独立系を公平に比較する
 - **ロックイン警告**: ベンダー固有技術への依存がある場合は明示的に警告する
 - **Excel動的設計**: 値はハードコードせずExcel数式を使い、ユーザーが前提値を変更して再計算できるようにする

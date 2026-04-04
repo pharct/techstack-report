@@ -123,23 +123,116 @@
 
 プロジェクトで選定が必要な技術レイヤーの一覧。
 各レイヤーで選定が済んでいるか確認し、未選定の場合は候補を提案する。
+**Step 3のWeb検索で最新の選択肢を補完すること。**
 
-| レイヤー | 選定項目 | 選定状況 | 代表的な選択肢 |
-|---------|---------|---------|-------------|
-| フロントエンド | フレームワーク | | Next.js / Nuxt / SvelteKit |
-| フロントエンド | UIライブラリ | | shadcn/ui / MUI / Chakra |
-| フロントエンド | 状態管理 | | Zustand / Jotai / Redux |
-| バックエンド | ランタイム/言語 | | Node.js / Python / Go |
-| バックエンド | フレームワーク | | Express / FastAPI / Gin |
-| データベース | RDBMS | | PostgreSQL / MySQL |
-| データベース | NoSQL/KV | | Redis / DynamoDB |
-| BaaS/PaaS | 統合プラットフォーム | | Supabase / Firebase |
-| 認証 | 認証基盤 | | Supabase Auth / Auth0 / Clerk |
-| ホスティング | デプロイ先 | | Vercel / Cloudflare / AWS |
-| CI/CD | パイプライン | | GitHub Actions / CircleCI |
-| 監視 | APM/ログ | | Datadog / Sentry / Grafana |
-| メール | 配信サービス | | SendGrid / SES / Resend |
-| ストレージ | オブジェクトストレージ | | S3 / Cloudflare R2 / GCS |
-| CDN | コンテンツ配信 | | Cloudflare / CloudFront |
-| AI/LLM | 推論API | | Claude API / OpenAI / Gemini |
-| CMS | コンテンツ管理 | | microCMS / Contentful / Strapi |
+### フロントエンド
+
+| 選定項目 | 代表的な選択肢 | 備考 |
+|---------|-------------|------|
+| メタフレームワーク | Next.js, Nuxt, SvelteKit, Remix, Astro, SolidStart, Qwik City | SSR/SSG/ISR対応の有無で選定 |
+| SPA フレームワーク | React, Vue, Svelte, Solid, Angular, Preact, Lit | メタFWと組合せが多い |
+| UIライブラリ | shadcn/ui, MUI, Chakra UI, Ant Design, Radix UI, Mantine, daisyUI, Headless UI, Ark UI | Tailwind系 vs CSS-in-JS系 |
+| CSSフレームワーク | Tailwind CSS, UnoCSS, Panda CSS, vanilla-extract, CSS Modules, Styled Components, Emotion | ビルド時 vs ランタイム |
+| 状態管理 | Zustand, Jotai, TanStack Query, Redux Toolkit, Pinia(Vue), Nanostores, Valtio, XState | サーバー状態はTanStack Query推奨 |
+| フォーム | React Hook Form, Formik, VeeValidate(Vue), Superforms(Svelte) | バリデーション連携 |
+| バリデーション | Zod, Valibot, Yup, ArkType, TypeBox | サーバー共用可能かが鍵 |
+| テスト | Vitest, Jest, Playwright, Cypress, Testing Library, Storybook | E2E vs Unit vs Visual |
+| ビルドツール | Vite, Turbopack, webpack, esbuild, Rspack, Biome(Lint/Format) | Viteがデファクト化 |
+
+### バックエンド
+
+| 選定項目 | 代表的な選択肢 | 備考 |
+|---------|-------------|------|
+| 言語/ランタイム | Node.js(TypeScript), Python, Go, Rust, Java/Kotlin, Ruby, Elixir, Deno, Bun | チームスキルとエコシステムで選定 |
+| Webフレームワーク | Express, Fastify, Hono, NestJS, FastAPI, Django, Gin, Echo, Fiber, Axum, Spring Boot, Rails, Phoenix | パフォーマンス vs 開発速度 |
+| API設計 | REST, GraphQL(Apollo/Yoga/Pothos), gRPC, tRPC, OpenAPI | フロントとの結合度で選定 |
+| ORM/データアクセス | Prisma, Drizzle, TypeORM, Knex, SQLAlchemy, GORM, Diesel, ActiveRecord | 型安全性 vs 柔軟性 |
+| タスクキュー | BullMQ, Celery, Temporal, Inngest, AWS SQS+Lambda, Cloud Tasks, Trigger.dev | ワークフロー複雑度で選定 |
+| リアルタイム | WebSocket(ws/Socket.io), Supabase Realtime, Pusher, Ably, LiveKit, SSE | 双方向 vs 片方向 |
+
+### データベース
+
+| 選定項目 | 代表的な選択肢 | 備考 |
+|---------|-------------|------|
+| RDBMS | PostgreSQL, MySQL/MariaDB, SQL Server, Oracle | PostgreSQLがOSS標準 |
+| マネージドRDB | AWS RDS/Aurora, GCP Cloud SQL/AlloyDB, Azure SQL, Supabase(Postgres), Neon, PlanetScale, Turso(libSQL), CockroachDB, Xata | サーバーレス対応の有無 |
+| NoSQL(ドキュメント) | MongoDB Atlas, Firestore, DynamoDB, Azure Cosmos DB, Couchbase, FaunaDB | スキーマレス要件向け |
+| KVS/キャッシュ | Redis(Upstash/ElastiCache/Memorystore), Memcached, Valkey, Cloudflare KV, DynamoDB | レイテンシ要件で選定 |
+| ベクトルDB | Pinecone, Weaviate, Qdrant, Milvus, pgvector(Supabase), ChromaDB | RAG/AI検索用途 |
+| グラフDB | Neo4j, Amazon Neptune, ArangoDB | ナレッジグラフ用途 |
+| 時系列DB | InfluxDB, TimescaleDB, Prometheus, QuestDB | IoT/メトリクス用途 |
+
+### インフラ/ホスティング
+
+| 選定項目 | 代表的な選択肢 | 備考 |
+|---------|-------------|------|
+| IaaS | AWS, GCP, Azure, OCI(Oracle), さくらクラウド, IDCFクラウド | 国内DC要件の有無 |
+| PaaS/コンテナ | AWS ECS/Fargate/App Runner, GCP Cloud Run, Azure Container Apps, Railway, Render, Fly.io, Heroku | コンテナ vs サーバーレス |
+| エッジ/サーバーレス | Cloudflare Workers/Pages, Vercel, Netlify, Deno Deploy, AWS Lambda@Edge, Fastly Compute | エッジロケーション |
+| コンテナオーケストレーション | Kubernetes(EKS/GKE/AKS), Docker Compose, Nomad, AWS ECS | 規模に応じて選定 |
+| IaC | Terraform/OpenTofu, Pulumi, AWS CDK, SST, Ansible, CloudFormation | マルチクラウド対応 |
+
+### セキュリティ/認証
+
+| 選定項目 | 代表的な選択肢 | 備考 |
+|---------|-------------|------|
+| 認証基盤 | Supabase Auth, Auth0/Okta, Clerk, Firebase Auth, AWS Cognito, Stytch, WorkOS, Authjs(NextAuth), Lucia | セルフホスト vs マネージド |
+| WAF/DDoS防御 | Cloudflare WAF, AWS WAF/Shield, Azure Front Door, Fastly | CDNとのセット |
+| シークレット管理 | AWS Secrets Manager, GCP Secret Manager, HashiCorp Vault, Doppler, Infisical | CI/CD連携 |
+| SAST/DAST/SCA | Snyk, SonarQube, Semgrep, Dependabot, Trivy, OWASP ZAP | CI/CDに組込み |
+
+### 監視/運用
+
+| 選定項目 | 代表的な選択肢 | 備考 |
+|---------|-------------|------|
+| APM/トレーシング | Datadog, New Relic, Sentry, Grafana Tempo, AWS X-Ray, Honeycomb, OpenTelemetry | コスト差が大きい |
+| ログ管理 | Datadog Logs, Grafana Loki, AWS CloudWatch Logs, Betterstack(Logtail), Axiom | 保存期間に注意 |
+| メトリクス/ダッシュボード | Grafana, Datadog, CloudWatch, GCP Cloud Monitoring | アラート設定連携 |
+| インシデント管理 | PagerDuty, Opsgenie, Betterstack, Rootly, FireHydrant | オンコール体制 |
+| ステータスページ | Betterstack, Atlassian Statuspage, Instatus, Cachet(OSS) | SLA対外公開用 |
+
+### コミュニケーション/通知
+
+| 選定項目 | 代表的な選択肢 | 備考 |
+|---------|-------------|------|
+| メール送信 | AWS SES, SendGrid, Resend, Postmark, Mailgun, Brevo | トランザクション vs マーケティング |
+| SMS/電話 | Twilio, Vonage, Amazon SNS, Plivo | 国際対応の有無 |
+| プッシュ通知 | Firebase Cloud Messaging, OneSignal, Amazon Pinpoint, Expo Push | モバイル/Web |
+| チャット埋込 | SendBird, Stream Chat, TalkJS, Intercom | リアルタイム性 |
+| LINE連携 | LINE Messaging API, エルメ(L Message), Liny | 日本市場特有 |
+
+### CMS/コンテンツ
+
+| 選定項目 | 代表的な選択肢 | 備考 |
+|---------|-------------|------|
+| ヘッドレスCMS | microCMS, Contentful, Sanity, Strapi, Newt, Hygraph, Prismic, Payload CMS, Directus | 日本語対応/APIスタイル |
+| ブログ/ドキュメント | WordPress(headless), Ghost, Docusaurus, Nextra, MDX | 既存資産の有無 |
+| ファイルストレージ | AWS S3, GCP Cloud Storage, Azure Blob, Cloudflare R2, Backblaze B2, Wasabi, Supabase Storage | エグレス課金に注意 |
+| 画像最適化 | Cloudinary, imgix, Cloudflare Images, Vercel Image Optimization, AWS CloudFront+Lambda@Edge | 変換/リサイズ |
+
+### AI/LLM
+
+| 選定項目 | 代表的な選択肢 | 備考 |
+|---------|-------------|------|
+| 推論API | Anthropic Claude API, OpenAI API, Google Gemini API, Mistral API, Cohere, Groq, Together AI, Fireworks AI | モデル性能 vs コスト |
+| オーケストレーション | LangChain, LlamaIndex, Haystack, Vercel AI SDK, Mastra, CrewAI, AutoGen | RAG/Agent構築用 |
+| ゲートウェイ | AWS Bedrock, Azure OpenAI, LiteLLM, OpenRouter, Portkey | マルチモデル切替 |
+| ベクトル検索 | pgvector, Pinecone, Weaviate, Qdrant, ChromaDB, Milvus | RAG用途 |
+| ファインチューニング | OpenAI Fine-tuning, AWS SageMaker, GCP Vertex AI, Modal, Replicate | カスタムモデル用 |
+
+### 決済/課金
+
+| 選定項目 | 代表的な選択肢 | 備考 |
+|---------|-------------|------|
+| グローバル決済 | Stripe, Adyen, Braintree(PayPal) | サブスク対応 |
+| 国内決済 | GMOペイメント, PAY.JP, Square, PayPay(API), LINE Pay | 日本市場 |
+| サブスク管理 | Stripe Billing, Recurly, Paddle, Lemon Squeezy | SaaS課金 |
+
+### CI/CD/DevOps
+
+| 選定項目 | 代表的な選択肢 | 備考 |
+|---------|-------------|------|
+| CI/CD | GitHub Actions, GitLab CI, CircleCI, Buildkite, AWS CodePipeline, Dagger | リポジトリとの親和性 |
+| アーティファクト | GitHub Packages, Docker Hub, AWS ECR, GCP Artifact Registry, Harbor | コンテナイメージ管理 |
+| フィーチャーフラグ | LaunchDarkly, PostHog, Unleash(OSS), Flagsmith, ConfigCat | リリース制御 |
+| ドメイン/DNS | Cloudflare, AWS Route53, Google Cloud DNS, お名前.com, ムームードメイン | DNSSEC/CDN連携 |

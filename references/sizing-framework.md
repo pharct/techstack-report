@@ -36,12 +36,15 @@
 必要メモリ = 同時接続 × プロセスあたりメモリ × 安全係数(1.5)
 ```
 
-| ワークロード種別 | vCPU目安 | メモリ目安 | 参考インスタンス |
-|---------------|---------|----------|--------------|
-| 軽量API（BaaS利用） | 0.5-1 | 512MB-1GB | Vercel Serverless / Cloud Run |
-| 中量API（自前バックエンド） | 1-2 | 1-2GB | t3.small / e2-small |
-| 重量API（AI推論あり） | 2-4 | 4-8GB | t3.medium / e2-medium |
-| バッチ処理 | 2-8 | 4-16GB | 処理時間に応じてスポット活用 |
+| ワークロード種別 | vCPU目安 | メモリ目安 | AWS参考 | GCP参考 | Azure参考 | サーバーレス/PaaS参考 |
+|---------------|---------|----------|--------|--------|----------|-------------------|
+| 軽量API（BaaS利用） | 0.5-1 | 512MB-1GB | - | - | - | Vercel Serverless, Cloudflare Workers, Supabase Edge Functions |
+| 軽量API（自前） | 1 | 1GB | t4g.micro | e2-micro | B1s | Cloud Run(min), Fly.io(shared-1x), Railway(Starter) |
+| 中量API | 1-2 | 1-2GB | t4g.small | e2-small | B2s | Cloud Run, App Runner, Render(Starter), Fly.io(shared-2x) |
+| 標準API | 2 | 4GB | t4g.medium | e2-medium | B2ms | ECS Fargate(0.5vCPU), Cloud Run(2GB) |
+| AI推論あり | 2-4 | 4-8GB | t4g.large, c7g.large | e2-standard-2 | D2s_v5 | Lambda(10GB), Cloud Run(8GB) |
+| 重量処理/バッチ | 4-8 | 8-16GB | c7g.xlarge, r7g.large | e2-standard-4, n2-standard-4 | D4s_v5 | Fargate(4vCPU), スポット活用 |
+| GPU推論 | 1-4 GPU | 16-64GB | g5.xlarge, inf2.xlarge | g2-standard-4, a2-highgpu-1g | NC4as_T4_v3 | AWS Bedrock, Modal, Replicate |
 
 ### サーバーレス構成の場合
 
@@ -75,11 +78,25 @@ N年後データ量 = 初年度データ量 × (1 + 年間成長率)^(N-1) の�
 
 ### DB料金の主要ファクター
 
-| ファクター | AWS RDS | Supabase | PlanetScale |
-|----------|---------|----------|-------------|
-| ストレージ | GB単価 | プラン内包含 | 行単位読み書き |
-| コンピュート | インスタンスタイプ | プラン固定 | 行単位 |
-| 転送量 | Out方向課金 | プラン内包含 | リージョン間課金 |
+| ファクター | AWS RDS/Aurora | GCP Cloud SQL/AlloyDB | Azure SQL | Supabase | Neon | PlanetScale | MongoDB Atlas | Turso |
+|----------|---------------|---------------------|-----------|----------|------|-------------|--------------|-------|
+| ストレージ | GB単価(gp3/io2) | GB単価(SSD/HDD) | GB単価(DTU/vCore) | プラン内包含(8GB-) | プラン内(0.5GB-) | 行単位読み書き | GB単価(M10+) | プラン内(9GB-) |
+| コンピュート | インスタンスタイプ固定 | vCPU+メモリ固定 | DTU or vCore固定 | プラン固定 | Compute Units従量 | 行単位 | インスタンスサイズ | プラン固定 |
+| 転送量 | Out方向課金 | Out方向課金 | Out方向課金 | プラン内包含 | プラン内包含 | リージョン間課金 | Out方向課金 | プラン内包含 |
+| 接続数 | インスタンス依存 | インスタンス依存 | DTU/vCore依存 | Supavisor経由 | プーリング内蔵 | 制限なし(HTTP) | プラン依存 | HTTP経由 |
+| バックアップ | 無料(保持期間内) | 無料(7日) | 無料(7日) | プラン内日次 | 自動(ブランチ) | 自動 | プラン依存 | 自動 |
+| 特徴 | 最も実績豊富 | AlloyDBはPG互換高性能 | .NET親和性高 | 統合BaaS | サーバーレスPG, ブランチ | MySQL互換, HTTP API | ドキュメントDB最大手 | エッジ配置対応 |
+| 最小月額目安 | ~$15(db.t4g.micro) | ~$7(db-f1-micro) | ~$5(Basic) | $0(Free)/~$25(Pro) | $0(Free)/~$19(Scale) | $0(Free)/~$39(Scaler) | $0(Free)/~$57(M10) | $0(Free)/~$9(Scaler) |
+
+### マネージドRedis/KVS料金比較
+
+| サービス | 最小月額 | 課金モデル | 特徴 |
+|---------|---------|----------|------|
+| AWS ElastiCache | ~$12(cache.t4g.micro) | インスタンス固定 | VPC内、レプリカ対応 |
+| GCP Memorystore | ~$16(1GB) | 容量固定 | Redis/Memcached |
+| Upstash Redis | $0(Free)/~$10(Pay-as-you-go) | リクエスト従量 | サーバーレス、エッジ対応 |
+| Cloudflare KV | $0(Free)/~$5(Workers Paid) | 読み書き従量 | エッジ超低レイテンシ |
+| Vercel KV | $0(Hobby)/Proに包含 | 容量+コマンド数 | Upstashベース |
 
 ---
 
