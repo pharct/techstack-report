@@ -144,9 +144,9 @@
 | 選定項目 | 代表的な選択肢 | 備考 |
 |---------|-------------|------|
 | 言語/ランタイム | Node.js(TypeScript), Python, Go, Rust, Java/Kotlin, Ruby, Elixir, Deno, Bun | チームスキルとエコシステムで選定 |
-| Webフレームワーク | Express, Fastify, Hono, NestJS, FastAPI, Django, Gin, Echo, Fiber, Axum, Spring Boot, Rails, Phoenix | パフォーマンス vs 開発速度 |
+| Webフレームワーク | Express, Fastify, Hono, NestJS, FastAPI, Django, Gin, Echo, Fiber, Axum, Spring Boot, Rails, Phoenix | Honoはruntime-agnostic(Node/Bun/Deno/Workers)でエッジ最適。Fastifyはスキーマ最適化で高スループット |
 | API設計 | REST, GraphQL(Apollo/Yoga/Pothos), gRPC, tRPC, OpenAPI | フロントとの結合度で選定 |
-| ORM/データアクセス | Prisma, Drizzle, TypeORM, Knex, SQLAlchemy, GORM, Diesel, ActiveRecord | 型安全性 vs 柔軟性 |
+| ORM/データアクセス | Prisma, Drizzle, TypeORM, Knex, SQLAlchemy, GORM, Diesel, ActiveRecord | Drizzleはエッジネイティブで2-4倍高速。Prismaはエッジ利用に有料プロキシ(Accelerate)が必要 |
 | タスクキュー | BullMQ, Celery, Temporal, Inngest, AWS SQS+Lambda, Cloud Tasks, Trigger.dev | ワークフロー複雑度で選定 |
 | リアルタイム | WebSocket(ws/Socket.io), Supabase Realtime, Pusher, Ably, LiveKit, SSE | 双方向 vs 片方向 |
 
@@ -176,7 +176,7 @@
 
 | 選定項目 | 代表的な選択肢 | 備考 |
 |---------|-------------|------|
-| 認証基盤 | Supabase Auth, Auth0/Okta, Clerk, Firebase Auth, AWS Cognito, Stytch, WorkOS, Authjs(NextAuth), Lucia | セルフホスト vs マネージド |
+| 認証基盤 | Supabase Auth, Auth0/Okta, Clerk, Better Auth, SuperTokens, Firebase Auth, AWS Cognito, Stytch, WorkOS, Authjs(NextAuth), Lucia | Clerkは組織機能101org〜$1/org/月がB2B SaaSのコスト爆弾。Better Authはフレームワーク非依存の型安全認証。SuperTokensはセルフホスト可で大規模時のROI予測性が最高 |
 | WAF/DDoS防御 | Cloudflare WAF, AWS WAF/Shield, Azure Front Door, Fastly | CDNとのセット |
 | シークレット管理 | AWS Secrets Manager, GCP Secret Manager, HashiCorp Vault, Doppler, Infisical | CI/CD連携 |
 | SAST/DAST/SCA | Snyk, SonarQube, Semgrep, Dependabot, Trivy, OWASP ZAP | CI/CDに組込み |
@@ -195,7 +195,7 @@
 
 | 選定項目 | 代表的な選択肢 | 備考 |
 |---------|-------------|------|
-| メール送信 | AWS SES, SendGrid, Resend, Postmark, Mailgun, Brevo | トランザクション vs マーケティング |
+| メール送信 | AWS SES, SendGrid, Resend, Postmark, Mailgun, Brevo, turboSMTP | SESは安価だが本番サポートに月$29-100+が別途必要。Postmarkはログ保持45日と短い。turboSMTPはメール検証内蔵+24/7有人サポート |
 | SMS/電話 | Twilio, Vonage, Amazon SNS, Plivo | 国際対応の有無 |
 | プッシュ通知 | Firebase Cloud Messaging, OneSignal, Amazon Pinpoint, Expo Push | モバイル/Web |
 | チャット埋込 | SendBird, Stream Chat, TalkJS, Intercom | リアルタイム性 |
@@ -205,7 +205,7 @@
 
 | 選定項目 | 代表的な選択肢 | 備考 |
 |---------|-------------|------|
-| ヘッドレスCMS | microCMS, Contentful, Sanity, Strapi, Newt, Hygraph, Prismic, Payload CMS, Directus | 日本語対応/APIスタイル |
+| ヘッドレスCMS | microCMS, Contentful, Sanity, Strapi, Newt, Hygraph, Prismic, Payload CMS, Directus | Prismicはコードファースト(Slice Machine)+Migration API。HygraphはGraphQLネイティブ+AI翻訳。SanityはContent LakeでAI一括更新に強い。Strapiはセルフホスト可 |
 | ブログ/ドキュメント | WordPress(headless), Ghost, Docusaurus, Nextra, MDX | 既存資産の有無 |
 | ファイルストレージ | AWS S3, GCP Cloud Storage, Azure Blob, Cloudflare R2, Backblaze B2, Wasabi, Supabase Storage | エグレス課金に注意 |
 | 画像最適化 | Cloudinary, imgix, Cloudflare Images, Vercel Image Optimization, AWS CloudFront+Lambda@Edge | 変換/リサイズ |
@@ -215,7 +215,10 @@
 | 選定項目 | 代表的な選択肢 | 備考 |
 |---------|-------------|------|
 | 推論API | Anthropic Claude API, OpenAI API, Google Gemini API, Mistral API, Cohere, Groq, Together AI, Fireworks AI | モデル性能 vs コスト |
-| オーケストレーション | LangChain, LlamaIndex, Haystack, Vercel AI SDK, Mastra, CrewAI, AutoGen | RAG/Agent構築用 |
+| オーケストレーション | LangChain, LangGraph, LlamaIndex, Haystack, Vercel AI SDK, Mastra, CrewAI, AutoGen | LangGraphは循環型ワークフロー(思考ループ)に対応。Mastraは軽量代替 |
+| エージェントUI/統合 | CopilotKit, Vercel AI SDK(useChat), v0 | CopilotKitは既存ReactアプリへAIチャット/アクションを即時組込 |
+| サンドボックス | E2B, Modal, Replicate | E2BはAI生成コードの安全な隔離実行。不安定なコード実行に不可欠 |
+| AI検索 | Tavily, Exa, Perplexity API, SerpAPI | TavilyはLLM向けに最適化されたWeb情報取得 |
 | ゲートウェイ | AWS Bedrock, Azure OpenAI, LiteLLM, OpenRouter, Portkey | マルチモデル切替 |
 | ベクトル検索 | pgvector, Pinecone, Weaviate, Qdrant, ChromaDB, Milvus | RAG用途 |
 | ファインチューニング | OpenAI Fine-tuning, AWS SageMaker, GCP Vertex AI, Modal, Replicate | カスタムモデル用 |
@@ -224,7 +227,7 @@
 
 | 選定項目 | 代表的な選択肢 | 備考 |
 |---------|-------------|------|
-| グローバル決済 | Stripe, Adyen, Braintree(PayPal) | サブスク対応 |
+| グローバル決済 | Stripe, Paddle, Adyen, Braintree(PayPal), Lemon Squeezy | Stripeは初期40-80k+年間維持25-40%。PaddleはMoR(法的売主代行)で納税完結、運用負荷最小 |
 | 国内決済 | GMOペイメント, PAY.JP, Square, PayPay(API), LINE Pay | 日本市場 |
 | サブスク管理 | Stripe Billing, Recurly, Paddle, Lemon Squeezy | SaaS課金 |
 
